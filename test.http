@@ -5,6 +5,10 @@ POST http://localhost:3000/auth/test-login
   client.global.set("accessToken", response.body.accessToken);
 %}
 
+### Get current disease alerts
+GET http://localhost:3000/alert/disease
+Authorization: Bearer {{accessToken}}
+
 ### Start a new conversation
 POST http://localhost:3000/chat
 Authorization: Bearer {{accessToken}}

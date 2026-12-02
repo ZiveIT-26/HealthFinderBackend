@@ -1,4 +1,8 @@
-import { Injectable, OnModuleDestroy, OnModuleInit, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleDestroy,
+  Logger,
+} from '@nestjs/common';
 import { Pool } from 'postgrejs';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
@@ -6,6 +10,33 @@ import {
   doctorListPayloadSchema,
   type DoctorListPayload,
 } from '../llm/doctor-response.js';
+import { z } from 'zod';
+
+export const diseaseAlertSchema = z.object({
+  alert_id: z.string(),
+  type: z.literal('disease_incidence_increase'),
+  severity: z.literal('high'),
+  geographic_area: z.string(),
+  indicator: z.string(),
+  measurements: z.object({
+    current_incidence: z.number(),
+    percentage_change: z.number(),
+    unit: z.literal('cases_per_100000'),
+  }),
+  reporting_period: z.object({
+    previous_week: z.object({ year: z.number(), week: z.number() }),
+    current_week: z.object({ year: z.number(), week: z.number() }),
+  }),
+  threshold: z.object({
+    operator: z.literal('>'),
+    value: z.number(),
+    unit: z.literal('percent'),
+    policy: z.literal('healthfinder_provisional'),
+  }),
+  source: z.literal('UVZ_SR'),
+});
+
+export type DiseaseAlert = z.infer<typeof diseaseAlertSchema>;
 
 type User = {
   id: string;
@@ -14,11 +45,10 @@ type User = {
   displayName: string | null;
   avatarUrl: string | null;
   createdAt: Date;
-}
-
+};
 
 @Injectable()
-export class DbService implements OnModuleDestroy, OnModuleInit {
+export class DbService implements OnModuleDestroy {
   public pool: Pool;
   private readonly logger = new Logger(DbService.name);
 
@@ -39,9 +69,43 @@ export class DbService implements OnModuleDestroy, OnModuleInit {
     await this.pool.close();
   }
 
-  async onModuleInit(): Promise<void> {
+  public async getAlertsForWeek(
+    year: number,
+    week: number,
+  ): Promise<DiseaseAlert[]> {
+    const result = await this.pool.query(
+      'SELECT alerts FROM disease_alert_reports WHERE report_year = $1 AND report_week = $2',
+      { params: [year, week], objectRows: true },
+    );
+    const row = result.rows?.[0];
+    if (!row) return [];
+
+    const storedAlerts =
+      typeof row.alerts === 'string' ? JSON.parse(row.alerts) : row.alerts;
+    return z.array(diseaseAlertSchema).parse(storedAlerts);
+  }
+
+  public async alertsForWeekCalculated(
+    year: number,
+    week: number,
+  ): Promise<boolean> {
+    const result = await this.pool.query(
+      'SELECT 1 FROM disease_alert_reports WHERE report_year = $1 AND report_week = $2 LIMIT 1',
+      { params: [year, week], objectRows: true },
+    );
+    return (result.rows?.length ?? 0) > 0;
+  }
+
+  public async saveAlerts(
+    year: number,
+    week: number,
+    alerts: readonly DiseaseAlert[],
+  ): Promise<void> {
     await this.pool.query(
-      'ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS payload JSONB',
+      `INSERT INTO disease_alert_reports (report_year, report_week, alerts)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (report_year, report_week) DO NOTHING`,
+      { params: [year, week, JSON.stringify(alerts)] },
     );
   }
 

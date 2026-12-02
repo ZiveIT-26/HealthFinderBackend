@@ -4,8 +4,9 @@
 
 Base URL: `http://localhost:3000`
 
-`GET /` is public. All `/chat` and `/shared-memory` endpoints, as well as
-`POST /auth/logout`, require a backend access token:
+`GET /` is public. All `/chat`, `/shared-memory`, and `/alert` endpoints, as
+well as `POST /auth/logout`, require a backend access token in the `Bearer`
+authorization scheme:
 
 ```http
 Authorization: Bearer <access-token>
@@ -318,6 +319,66 @@ must belong to the authenticated user. It returns `200` with an empty body.
 
 `DELETE /chat/sessions` deletes all sessions belonging to the authenticated
 user. It returns `200` with an empty body.
+
+## Disease alerts
+
+`GET /alert/disease`
+
+Returns the alerts stored for the server's current ISO calendar week:
+
+```http
+GET /alert/disease
+Authorization: Bearer <backend-access-token>
+```
+
+Response `200`:
+
+```json
+[
+  {
+    "alert_id": "acute_respiratory_illnesses_kosice_1_2026_48",
+    "type": "disease_incidence_increase",
+    "severity": "high",
+    "geographic_area": "Okres Košice I",
+    "indicator": "Akútne respiračné ochorenia",
+    "measurements": {
+      "current_incidence": 123.4,
+      "percentage_change": 30.2,
+      "unit": "cases_per_100000"
+    },
+    "reporting_period": {
+      "previous_week": { "year": 2026, "week": 47 },
+      "current_week": { "year": 2026, "week": 48 }
+    },
+    "threshold": {
+      "operator": ">",
+      "value": 25,
+      "unit": "percent",
+      "policy": "healthfinder_provisional"
+    },
+    "source": "UVZ_SR"
+  }
+]
+```
+
+Alerts cover acute respiratory illnesses and influenza-like illnesses in the
+five districts of the Košice Region. An alert is generated when the weekly
+report's comparison with the previous week for a district and indicator is
+greater than 25%. The `current_incidence` measurement is cases per 100,000
+people under the care of reporting physicians. The threshold and `high` severity
+are provisional HealthFinder policy, not an official public-health severity
+classification.
+
+Data is parsed from weekly reports published by the Public Health Authority of
+the Slovak Republic (`UVZ_SR`).
+
+At startup and weekly, the backend searches for the newest valid report,
+starting with the server's current ISO week and searching back through the
+previous year if needed. Alerts are stored once per report week. This endpoint
+looks up only the server's current ISO year and week; it does not fall back to
+an older report when publication is delayed. An empty array therefore means
+either no alert met the threshold for the current week or no report has been
+stored for it yet.
 
 ## Shared memories
 

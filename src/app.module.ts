@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import llmConfig from './config/llm.config.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -15,12 +16,15 @@ import { SessionTitleService } from './services/llm/session-title.service.js';
 import { DeviceLocationService } from './services/llm/device-location.service.js';
 import { SharedMemoryController } from './controllers/memory/shared-memory.controller.js';
 import { UserController } from './controllers/user/user.controller.js';
+import { DiseaseAlertService } from './services/alert/disease-alert.service.js';
+import { AlertsController } from './controllers/alerts/alerts.controller.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       load: [llmConfig],
     }),
+    ScheduleModule.forRoot(),
     HttpModule,
   ],
   controllers: [
@@ -28,7 +32,8 @@ import { UserController } from './controllers/user/user.controller.js';
     ChatController,
     AuthController,
     SharedMemoryController,
-    UserController
+    UserController,
+    AlertsController,
   ],
   providers: [
     AppService,
@@ -39,6 +44,7 @@ import { UserController } from './controllers/user/user.controller.js';
     AccessTokenAuthGuard,
     SessionTitleService,
     DeviceLocationService,
+    DiseaseAlertService,
   ],
 })
 export class AppModule {}

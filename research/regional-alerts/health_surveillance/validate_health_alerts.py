@@ -3,7 +3,7 @@ import json
 import os
 
 YEAR = 2026
-WEEK = 45
+WEEK = 48
 
 INPUT_FILE = os.path.join(
     "data",
