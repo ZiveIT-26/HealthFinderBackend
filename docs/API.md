@@ -324,7 +324,8 @@ user. It returns `200` with an empty body.
 
 `GET /alert/disease`
 
-Returns the alerts stored for the server's current ISO calendar week:
+Returns stored alerts for the server's current and previous ISO calendar weeks,
+with current-week alerts first:
 
 ```http
 GET /alert/disease
@@ -375,10 +376,10 @@ the Slovak Republic (`UVZ_SR`).
 At startup and weekly, the backend searches for the newest valid report,
 starting with the server's current ISO week and searching back through the
 previous year if needed. Alerts are stored once per report week. This endpoint
-looks up only the server's current ISO year and week; it does not fall back to
-an older report when publication is delayed. An empty array therefore means
-either no alert met the threshold for the current week or no report has been
-stored for it yet.
+looks up the server's current and previous ISO year/week; it does not fall back
+to older reports when publication is delayed. Each alert's `reporting_period`
+identifies its report week. An empty array means no qualifying alerts were
+stored for either week.
 
 ## Shared memories
 

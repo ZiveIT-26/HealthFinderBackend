@@ -155,7 +155,7 @@ export class DiseaseAlertService implements OnApplicationBootstrap {
   }
 }
 
-function getPreviousIsoWeek(
+export function getPreviousIsoWeek(
   year: number,
   week: number,
 ): { year: number; week: number } {
