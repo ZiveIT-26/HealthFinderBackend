@@ -14,6 +14,7 @@ import { AccessTokenAuthGuard } from './auth/access-token-auth.guard.js';
 import { SessionTitleService } from './services/llm/session-title.service.js';
 import { DeviceLocationService } from './services/llm/device-location.service.js';
 import { SharedMemoryController } from './controllers/memory/shared-memory.controller.js';
+import { UserController } from './controllers/user/user.controller.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { SharedMemoryController } from './controllers/memory/shared-memory.contr
     ChatController,
     AuthController,
     SharedMemoryController,
+    UserController
   ],
   providers: [
     AppService,
