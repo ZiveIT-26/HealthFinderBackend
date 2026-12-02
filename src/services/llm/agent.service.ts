@@ -251,23 +251,16 @@ function createAgentGraph(
       let response: DoctorResponse | undefined;
 
       const found = foundDoctors(history);
-      if (found) {
-        response = {
-          text:
-            lastAssistantText(history) ??
-            fillTemplate(llmConfig.fallbackMessages.doctorsFound, { count: found.doctors.length }),
-          doctors: found.doctors,
-        };
-      }
-      else {
-        try {
-          response = await responseModel.invoke([
-            new SystemMessage(llmConfig.systemPrompts.responseFormatter),
-            ...compactOldPages(history),
-          ]);
-        } catch (error) {
-          agentLogger.warn(`finalize: structured output failed: ${String(error)}`);
-        }
+      const formatterPrompt = fillTemplate(llmConfig.systemPrompts.responseFormatter, {
+        doctorCandidates: found ? JSON.stringify(found.doctors) : 'None.',
+      });
+      try {
+        response = await responseModel.invoke([
+          new SystemMessage(formatterPrompt),
+          ...compactOldPages(history),
+        ]);
+      } catch (error) {
+        agentLogger.warn(`finalize: structured output failed: ${String(error)}`);
       }
 
       if (!response) {
