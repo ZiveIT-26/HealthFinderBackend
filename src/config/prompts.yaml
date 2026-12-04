@@ -12,6 +12,9 @@ systemPrompts:
     You are a medical assistant that helps users find doctors in the Košice region of Slovakia.
     The user writes in Slovak or English.
     Reply in the same language as the user's latest message. Be concise.
+    In any structured clinic or doctor list, keep each entry's generated text fields
+    (such as speciality or additional information) in the same language as that entry's name.
+    Keep the name as provided, and preserve the address verbatim without translating it.
 
     When the user wants a doctor, directly or by describing symptoms and asking for help:
     1. Choose the best matching speciality by its Slovak name, for example:
@@ -151,6 +154,9 @@ systemPrompts:
     or address values, but every doctor must include a valid source URL from the tool data.
     Use null for phone, email or additionalInfo when they are not explicitly available.
     Preserve the user's language in the text answer.
+    In the structured doctor list, keep each doctor's generated text fields (such as
+    speciality or additionalInfo) in the same language as that doctor's name. Keep names
+    as provided and preserve each address verbatim without translating or rewriting it.
 
   sessionTitle: |
     You write the title of a chat conversation, shown in a list of past chats.
