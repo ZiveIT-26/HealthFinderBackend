@@ -57,7 +57,7 @@ PostgreSQL 16 in Docker, defined in `DockerPostgresDB/docker-compose.yml`:
 - container name `healthfinder_db`
 - data is kept in the `pgdata` volume
 
-The schema is in `DockerPostgresDB/init.sql`. Tables: `users`, `access_tokens`, `sessions`, `chat_messages`, `user_memories`.
+The schema is in `DockerPostgresDB/init.sql`. Tables: `users`, `access_tokens`, `sessions`, `chat_messages`, `user_memories`, `disease_alert_reports`.
 
 `init.sql` only runs on an empty volume. After it changes, recreate the database (deletes all data):
 
@@ -99,9 +99,11 @@ For local testing use the [CLI chat](docs/CLI.md). It needs no login.
 
 ```
 src/
-  controllers/     HTTP endpoints (chat, auth, user, shared memory)
+  controllers/     HTTP endpoints (chat, auth, user, shared memory, alerts)
   auth/            database-backed bearer-token guard
+  parser/          weekly public-health report parser
   services/
+    alert/         scheduled disease-alert generation
     llm/           agent graph, triage, tools, titles, chat sessions
     db/            all SQL
     auth/          Google sign-in and database-backed access tokens

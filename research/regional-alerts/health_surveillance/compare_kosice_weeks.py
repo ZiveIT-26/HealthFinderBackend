@@ -7,8 +7,8 @@ HISTORY_DIR = "data/history"
 OUTPUT_DIR = "data/analysis"
 
 YEAR = 2026
-PREVIOUS_WEEK = 44
-CURRENT_WEEK = 45
+PREVIOUS_WEEK = 47
+CURRENT_WEEK = 48
 
 INDICATOR_IDS = [
     "acute_respiratory_illnesses",

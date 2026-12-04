@@ -7,7 +7,7 @@ INPUT_DIR = "data/analysis"
 OUTPUT_DIR = "data/alerts"
 
 YEAR = 2026
-CURRENT_WEEK = 45
+CURRENT_WEEK = 48
 
 INPUT_FILE = os.path.join(
     INPUT_DIR,

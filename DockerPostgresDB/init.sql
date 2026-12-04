@@ -53,3 +53,11 @@ CREATE TABLE user_memories (
 
 CREATE INDEX idx_user_memories_user_id_created_at
 ON user_memories (user_id, created_at ASC);
+
+CREATE TABLE disease_alert_reports (
+  report_year INTEGER NOT NULL,
+  report_week INTEGER NOT NULL CHECK (report_week BETWEEN 1 AND 53),
+  alerts JSONB NOT NULL CHECK (jsonb_typeof(alerts) = 'array'),
+  generated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (report_year, report_week)
+);
